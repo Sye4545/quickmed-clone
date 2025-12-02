@@ -1154,6 +1154,7 @@
 
 // export default Login;
 
+
 import React, { useState, useEffect } from "react";
 
 const Login = ({ onSwitchToSignup, onLoginSuccess, onBackToHome }) => {
@@ -1288,15 +1289,43 @@ const Login = ({ onSwitchToSignup, onLoginSuccess, onBackToHome }) => {
       });
 
       const data = await response.json();
+      console.log("Full API Response:", data);
 
       if (response.ok) {
-        setToastMessage(`Welcome back, ${data.full_name}`);
+        // ⭐ FIXED TOKEN SAVE
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("refresh", data.refresh);
+
+        // ⭐ FIXED normalized user object
+        const normalizedUser = {
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+          userType: data.userType,
+          token: data.token
+        };
+
+        // ⭐ Save user for refresh
+        localStorage.setItem("currentUser", JSON.stringify(normalizedUser));
+
+        // ⭐ Save user type (optional)
+        localStorage.setItem("userType", data.userType);
+
+        // ✅ Show success message
+        setToastMessage(`Welcome back, ${data.fullName}`);
         setToastType("success");
         setShowToast(true);
 
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("currentUser", JSON.stringify(data));
+        // Notify App.js
+        if (onLoginSuccess) {
+          onLoginSuccess(normalizedUser);
+        }
 
+        // ✅ Clear form
+        setEmail("");
+        setPassword("");
+
+        // ✅ Handle remember me
         if (rememberMe) {
           localStorage.setItem(
             "rememberMe",
@@ -1304,29 +1333,25 @@ const Login = ({ onSwitchToSignup, onLoginSuccess, onBackToHome }) => {
           );
         }
 
-        setEmail("");
-        setPassword("");
-
-        if (onLoginSuccess) {
-          onLoginSuccess(data);
-        }
       } else {
-        const readableError =
+        const readableError = 
           data.error?.non_field_errors?.[0] ||
           data.error?.detail ||
           data.error ||
-          "Invalid login";
+          "Invalid login credentials";
 
         setToastMessage(readableError);
         setToastType("error");
         setShowToast(true);
       }
     } catch (error) {
-      setToastMessage("Server error");
+      console.error("Login error:", error);
+      setToastMessage("Network error. Please try again.");
       setToastType("error");
       setShowToast(true);
     } finally {
       setIsLoading(false);
+      // Auto-hide toast after 3 seconds
       setTimeout(() => setShowToast(false), 3000);
     }
   };

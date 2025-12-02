@@ -10,14 +10,28 @@ import ReviewModal from './ReviewModal';
 import ServiceDetailsModal from './ServiceDetailsModal';
 import Contact from './Contact';
 import Doctors from './Doctors';
+import Products from "../user/Products";
 
-const HomePage = ({ onNavigateToAuth, onNavigateToAdmin, onNavigateToHome, onNavigateToLogin, reviews, onWriteReview }) => {
+const HomePage = ({
+  onNavigateToAuth,
+  onNavigateToAdmin,
+  onNavigateToHome,
+  onNavigateToLogin,
+  reviews,
+  onWriteReview,
+  cart,
+  addToCart,          // <-- NEW
+  updateQuantity,    // <-- NEW
+  reloadCart   // <-- ADD THIS
+}) => {
+
   const [activeSection, setActiveSection] = useState('home');
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleSectionChange = (section) => {
     setActiveSection(section);
@@ -67,6 +81,18 @@ const HomePage = ({ onNavigateToAuth, onNavigateToAdmin, onNavigateToHome, onNav
       />
 
       <main>
+        {activeSection === 'products' && (
+        <Products
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        cart={cart}
+        addToCart={addToCart}
+        updateQuantity={updateQuantity}
+        reloadCart={reloadCart}   // <-- ADD THIS
+        setActiveView={handleSectionChange}
+        />
+         )}
+
         {activeSection === 'home' && (
           <Hero 
             onSectionChange={handleSectionChange}
@@ -82,6 +108,10 @@ const HomePage = ({ onNavigateToAuth, onNavigateToAdmin, onNavigateToHome, onNav
           <Services 
             onLearnMore={handleServiceLearnMore}
             onNavigateToLogin={onNavigateToLogin}
+            addToCart={addToCart}      // NEW (no error if unused)
+            cart={cart}                // NEW (optional)
+            updateQuantity={updateQuantity} // NEW (optional)
+            reloadCart={reloadCart}   // <-- ADD THIS
           />
         )}
         {activeSection === 'doctors' && (
